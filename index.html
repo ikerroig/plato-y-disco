@@ -3,28 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Plato y disco</title>
-<meta name="description" content="Diario de comidas con escáner de códigos de barras y registro de entrenamientos.">
-<meta name="theme-color" content="#ffcf33">
+<title>Plato y disco: comidas y entrenos en una sola app</title>
+<meta name="description" content="Apunta lo que comes escaneando el código de barras y registra tus entrenos de gimnasio. Gratis, sin cuenta y con tus datos en tu móvil.">
+<meta name="theme-color" content="#12463a">
+<meta property="og:title" content="Plato y disco">
+<meta property="og:description" content="Tus comidas y tus entrenos, en una sola app. Gratis y sin cuenta.">
+<meta property="og:image" content="https://ikerroig.github.io/plato-y-disco/icons/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Plato y disco">
+<script>
+// Quien ya tiene la app instalada, o llega con una direccion antigua, va directo a ella.
+if (matchMedia('(display-mode:standalone)').matches || navigator.standalone || /^#(hoy|gym|progreso|ajustes)$/.test(location.hash)) location.replace('app.html' + location.hash);
+</script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
-<main id="view" tabindex="-1"></main>
-<div id="dock">
-  <div id="strip"></div>
-  <nav id="tabs" aria-label="Secciones">
-    <a href="#hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Comida</a>
-    <a href="#gym"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 6v12M18 6v12M9 8.5v7M15 8.5v7"/></svg>Gym</a>
-    <a href="#progreso"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Progreso</a>
-    <a href="#ajustes"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Ajustes</a>
-  </nav>
-</div>
-<div id="toasts" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js"></script>
+<header class="hero band">
+  <nav aria-label="Principal"><a class="brand" href="#inicio"><img src="icons/logo.svg" alt="" width="40" height="40">Plato y disco</a>
+    <div class="links"><a href="#funciones">Funciones</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a></div>
+    <a class="btn light" href="app.html">Abrir la app</a></nav>
+  <div class="split" id="inicio">
+    <div><h1>Tus comidas y tus entrenos, en una sola app</h1>
+      <p class="lead">Escanea lo que comes, apunta tus series y mira cómo avanzas semana a semana. Gratis, sin cuenta y sin anuncios.</p>
+      <div class="cta"><a class="btn" href="app.html">Empezar ahora</a><button class="btn light" id="install" hidden>Instalar</button><a class="btn light" id="how" href="#instalar">Cómo instalarla</a></div></div>
+    <svg class="art" viewBox="0 0 640 640" role="img" aria-label="Un círculo que es medio plato de comida y medio disco de pesas">
+      <defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a80"/><stop offset="1" stop-color="#f0694a"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d76"/><stop offset="1" stop-color="#f4764f"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f7f5"/><stop offset="1" stop-color="#a5b5ae"/></linearGradient>
+        <clipPath id="l"><path d="M312 0H0v640h312z"/></clipPath><clipPath id="r"><path d="M328 0h312v640H328z"/></clipPath></defs>
+      <ellipse cx="334" cy="350" rx="292" ry="284" fill="#0b3027"/>
+      <g transform="rotate(14 320 320)">
+        <g clip-path="url(#l)"><circle cx="320" cy="320" r="290" fill="#fff"/><circle cx="320" cy="320" r="290" fill="none" stroke="#dfe9e3" stroke-width="8"/><circle cx="320" cy="320" r="222" fill="#edf3ef"/><circle cx="324" cy="325" r="214" fill="#fbfdfb"/>
+          <path d="M132 292c-14-50 12-104 62-128 38-18 86-22 118-10v112c-40 34-140 70-180 26z" fill="#5fa04e"/><path d="M150 282c2-46 30-88 74-104M166 288c30-30 70-52 122-62M190 236l-4-38M226 218l2-40" stroke="#8cc777" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M126 372c-4-38 34-66 84-76 40-8 80-8 102 0v104c-54 34-176 34-186-28z" fill="#c94f2d"/><path d="M124 360c-4-38 34-66 84-76 40-8 80-8 104 0v104c-56 34-178 34-188-28z" fill="url(#s)"/><path d="M160 318c26 14 34 44 22 72M204 294c30 20 40 66 26 104M252 284c30 24 38 72 26 112" stroke="#ffd0ba" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <g fill="#fff" stroke="#d8e2db" stroke-width="3"><path d="M182 462c-4-34 40-56 130-52v106c-60 12-124-8-130-54z"/></g><g stroke="#cddad2" stroke-width="6" stroke-linecap="round"><path d="M214 452l12-6M240 474l14 2M262 440l12 6M284 482l12-8M222 480l10 6M288 446l10-4M256 500l12-2"/></g>
+          <g><circle cx="152" cy="428" r="27" fill="#b9301f"/><circle cx="150" cy="425" r="25" fill="#e64b35"/><circle cx="142" cy="416" r="6" fill="#ffb3a2"/><circle cx="196" cy="170" r="24" fill="#b9301f"/><circle cx="194" cy="167" r="22" fill="#e64b35"/><circle cx="187" cy="160" r="5" fill="#ffb3a2"/></g></g>
+        <g clip-path="url(#r)"><circle cx="320" cy="320" r="290" fill="url(#d)"/><circle cx="320" cy="320" r="284" fill="none" stroke="#ffb8a4" stroke-width="5"/><circle cx="320" cy="320" r="236" fill="#d9532f"/><circle cx="323" cy="324" r="228" fill="#ec6a48"/><circle cx="320" cy="320" r="132" fill="#c94a29"/><circle cx="320" cy="320" r="122" fill="#ff8a6c"/><circle cx="320" cy="320" r="84" fill="url(#m)"/><circle cx="320" cy="320" r="70" fill="#8fa39a"/><circle cx="320" cy="320" r="64" fill="#cdd8d2"/><circle cx="320" cy="320" r="34" fill="#0b3027"/>
+          <path id="t" d="M334 145a176 176 0 0 1 0 350" fill="none"/><text fill="#fff" font-size="50" font-weight="800" letter-spacing="5"><textPath href="#t" startOffset="50%" text-anchor="middle">20 KG</textPath></text></g>
+      </g></svg>
+  </div>
+</header>
+<main>
+  <ul class="facts band"><li><b>0 €</b>Sin pagos ni anuncios</li><li><b>Sin cuenta</b>La abres y empiezas</li><li><b>Sin conexión</b>Solo necesitas red para buscar productos nuevos</li></ul>
+
+  <div id="funciones" class="feature band"><div class="split"><div class="copy"><h2>Apunta una comida en segundos</h2><p>Escanea el código de barras y elige la cantidad. La app calcula calorías, proteína, hidratos y grasa, y te dice cuánto te queda para tu objetivo.</p>
+      <ul class="ticks"><li>Productos reales de Open Food Facts</li><li>Alimentos frescos ya incluidos: arroz, pollo, fruta…</li><li>Lo que repites queda siempre a mano</li></ul></div>
+    <div class="stage mint"><img class="phone" src="img/comida.webp" width="780" height="1688" alt="Diario de comidas con el anillo de calorías y los macronutrientes del día"></div></div></div>
+
+  <div class="feature band flip"><div class="split"><div class="copy"><h2>Entrena sin perder la cuenta</h2><p>Cada serie te muestra lo que hiciste la última vez. Marca, descansa y sigue: el temporizador empieza solo y avisa cuando toca la siguiente.</p>
+      <ul class="ticks"><li>Tus rutinas, o tres de ejemplo para empezar</li><li>Series de calentamiento, descendentes y al fallo</li><li>Récords detectados al terminar</li></ul></div>
+    <div class="stage coral"><img class="phone" src="img/gym.webp" width="780" height="1688" loading="lazy" alt="Entreno en curso con las series marcadas y el temporizador de descanso"></div></div></div>
+
+  <div class="feature band"><div class="split"><div class="copy"><h2>Mira si vas por buen camino</h2><p>Calorías por día, peso corporal, volumen por semana y la evolución de cada ejercicio, en gráficas que se leen de un vistazo.</p>
+      <ul class="ticks"><li>Vista de 7, 30 y 90 días</li><li>Series por grupo muscular</li><li>Objetivos que ajustas tú</li></ul></div>
+    <div class="stage sky"><img class="phone" src="img/progreso.webp" width="780" height="1688" loading="lazy" alt="Pantalla de progreso con las calorías de los últimos siete días"></div></div>
+    <p class="note">Las pantallas muestran datos de ejemplo.</p></div>
+
+  <div id="privacidad" class="privacy band"><div class="split"><div><h2>Lo que comes y lo que levantas es asunto tuyo</h2><p class="lead">Tus registros se guardan en tu dispositivo, no en un servidor nuestro.</p></div>
+    <dl><div><dt>Qué sale del móvil</dt><dd>Solo el código o el texto que buscas, que se envía a Open Food Facts para encontrar el producto.</dd></div><div><dt>Qué pasa si cambio de móvil</dt><dd>Guardas una copia desde Ajustes y la restauras en el nuevo. Hazla de vez en cuando: sin copia, los datos no se pueden recuperar.</dd></div></dl></div></div>
+
+  <div id="instalar" class="install band"><h2>Instálala en un minuto</h2><p>No pasa por ninguna tienda: se añade desde el navegador y queda como una app más.</p>
+    <div class="how"><div><h3>Android, con Chrome</h3><ol><li>Abre el menú ⋮ de Chrome.</li><li>Toca «Añadir a pantalla de inicio».</li><li>Confirma con «Instalar».</li></ol></div>
+      <div><h3>iPhone, con Safari</h3><ol><li>Toca el botón Compartir.</li><li>Elige «Añadir a pantalla de inicio».</li><li>Ábrela desde el icono antes de apuntar nada: no comparte datos con Safari.</li></ol></div></div></div>
+
+  <div class="end band"><h2>Empieza por lo próximo que comas</h2><a class="btn" href="app.html">Abrir la app</a></div>
+</main>
+<footer class="band"><a class="brand" href="#inicio"><img src="icons/logo.svg" alt="" width="32" height="32">Plato y disco</a><p>Datos de productos: <a href="https://es.openfoodfacts.org" rel="noopener">Open Food Facts</a>, licencia ODbL. Los valores son orientativos y no sustituyen el consejo de un profesional sanitario.</p></footer>
+<script src="js/landing.js"></script>
 </body>
 </html>

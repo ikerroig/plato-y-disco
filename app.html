@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plato y disco</title>
+<meta name="description" content="Diario de comidas con escáner de códigos de barras y registro de entrenamientos.">
+<meta name="theme-color" content="#12463a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plato y disco">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<div id="dock">
+  <div id="strip"></div>
+  <nav id="tabs" aria-label="Secciones">
+    <a href="#hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>Comida</a>
+    <a href="#gym"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 6v12M18 6v12M9 8.5v7M15 8.5v7"/></svg>Gym</a>
+    <a href="#progreso"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Progreso</a>
+    <a href="#ajustes"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Ajustes</a>
+  </nav>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

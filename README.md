@@ -18,6 +18,8 @@ En el ordenador: `python3 -m http.server 8000` y abre `http://localhost:8000` (l
 
 | Archivo | Qué hace |
 |---|---|
+| `index.html`, `landing.css`, `js/landing.js`, `img/` | Portada. La app instalada la salta y abre `app.html` |
+| `app.html`, `styles.css` | La app |
 | `js/store.js` | IndexedDB con copia en memoria, exportar y restaurar |
 | `js/off.js` | Cliente de Open Food Facts y validación del dígito de control |
 | `js/scanner.js` | Cámara; BarcodeDetector nativo o ZXing (WebAssembly) |

@@ -3,7 +3,7 @@ import { esc, fmt } from './ui.js';
 const H = 190, B = 160, T = 22;
 const nice = m => { const p = 10 ** Math.floor(Math.log10(m || 1)); return [1, 1.5, 2, 3, 4, 5, 7.5, 10].map(x => x * p).find(x => x >= m); };
 
-export function chart(el, data, { type = 'bar', unit = '', goal, dec = 0, color = 'var(--ink)' } = {}) {
+export function chart(el, data, { type = 'bar', unit = '', goal, dec = 0, color = 'var(--brand)' } = {}) {
   el.innerHTML = '<p class="tip num" aria-live="polite"></p><svg class="chart" role="img"></svg>';
   const [tip, svg] = el.children, last = data.findLastIndex(d => d.y != null);
   svg.setAttribute('aria-label', data.filter(d => d.y != null).map(d => `${d.long || d.label}: ${fmt(d.y, dec)} ${unit}`).join('; '));

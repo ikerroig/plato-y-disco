@@ -29,6 +29,13 @@ export function totals(list) { // un dato desconocido no cuenta como 0: se avisa
 }
 const kcalOf = e => (e.per100.kcal ?? 0) * e.qty / 100;
 
+// El anillo se llena con las calorias del dia, repartidas por macronutriente.
+function ring(mk, tot, load) {
+  let at = 0;
+  const arcs = tot ? mk.map(([c, v]) => { const w = v / tot * load, h = `<circle class="${c}" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${w} 100" stroke-dashoffset="${-at}"/>`; at += w; return h; }).join('') : '';
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/>${arcs}</svg>`;
+}
+
 export function view() {
   const d = S.date, list = entriesOf(d), { sum, miss } = totals(list), g = goals(), left = g.kcal - sum.kcal;
   const mk = MACROS.map(([c, k, , f]) => [c, sum[k] * f]), tot = mk.reduce((a, x) => a + x[1], 0);
@@ -38,11 +45,10 @@ export function view() {
     <div class="row"><button class="ico" data-do="goDay" data-n="-1" aria-label="Día anterior">${icon('left')}</button>
       <h1 class="grow" style="text-align:center;font-size:24px">${esc(dayName(d))}</h1>
       <button class="ico" data-do="goDay" data-n="1" aria-label="Día siguiente">${icon('right')}</button></div>
-    <div class="row wrapr" style="align-items:end;margin-top:10px"><span class="big num" id="kcal">${fmt(sum.kcal)}</span>
-      <span style="padding-bottom:6px;font-weight:600">kcal de ${fmt(g.kcal)}<br><span class="mute">${left >= 0 ? `quedan ${fmt(left)}` : `${fmt(-left)} por encima`}</span></span></div>
-    <div class="barbell" role="img" aria-label="${fmt(sum.kcal / g.kcal * 100)} % del objetivo de calorías"><div class="rod"></div><div class="stop"></div>
-      <div class="plates">${tot ? mk.map(([c, v]) => `<div class="plate ${c}" style="width:${v / tot * load}%"></div>`).join('') : ''}</div></div>
-    <div class="macros">${MACROS.map(([c, k, n]) => `<div class="macro"><span class="sm"><i class="dot ${c}"></i>${n}</span><b class="num">${fmt(sum[k])} g</b><span class="sm mute">de ${fmt(g[k])} g</span></div>`).join('')}</div>
+    <div class="day"><div class="ring" role="img" aria-label="${fmt(sum.kcal)} de ${fmt(g.kcal)} kcal">${ring(mk, tot, load)}
+        <div><span class="big num" id="kcal">${fmt(sum.kcal)}</span><span class="sm">de ${fmt(g.kcal)} kcal</span></div></div>
+      <div class="bars">${MACROS.map(([c, k, n]) => `<div><div class="row"><span class="grow">${n}</span><span class="num"><b>${fmt(sum[k])}</b> <span class="mute">/ ${fmt(g[k])} g</span></span></div><div class="track"><i class="${c}" style="width:${Math.min(100, sum[k] / g[k] * 100)}%"></i></div></div>`).join('')}
+        <p class="left">${left >= 0 ? `Te quedan <b class="num">${fmt(left)} kcal</b>` : `<b class="num">${fmt(-left)} kcal</b> por encima`}</p></div></div>
     <div class="grid2" style="margin-top:18px"><button class="btn" data-do="scan">${icon('scan')}Escanear</button><button class="btn alt" data-do="add">${icon('search')}Buscar</button></div>
   </div></header>
   <div class="wrap">${MEALS.map((m, i) => {
