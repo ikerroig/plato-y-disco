@@ -1,6 +1,6 @@
 // Guarda la app en cache para que abra sin conexion. Al cambiar cualquier archivo,
 // sube VERSION: asi se renueva todo junto y nunca se mezclan modulos de dos versiones.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const FILES = ['./', 'index.html', 'app.html', 'styles.css', 'landing.css', 'manifest.webmanifest',
   ...['app', 'store', 'ui', 'off', 'scanner', 'food', 'foods-data', 'gym', 'exercises-data', 'charts', 'progress', 'landing'].map(f => `js/${f}.js`),
   'vendor/archivo.woff2', 'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',

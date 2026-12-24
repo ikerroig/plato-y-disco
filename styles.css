@@ -88,6 +88,9 @@ section>.row:first-child{margin-bottom:8px}
 .nut .sub{padding-left:18px;color:var(--mute)}
 .empty{background:var(--soft);border-radius:16px;padding:22px 18px;display:grid;gap:12px;justify-items:start}
 
+#qunit{font-size:22px}#qunit.long{font-size:16px;max-width:32%;overflow-wrap:anywhere}#qmode{margin-top:12px;gap:8px 10px}
+.ing .u{max-width:76px;font-size:14px;overflow-wrap:anywhere}
+
 /* Avisos, comidas guardadas y recetas */
 .note{background:light-dark(#ffe8e0,#46261d);border-radius:20px;padding:16px 18px;margin-top:14px;display:grid;gap:12px}.note .row{gap:18px}
 .tipup{display:flex;align-items:center;gap:12px;background:light-dark(#ffe8e0,#46261d);border-radius:14px;padding:10px 10px 10px 14px;margin-top:8px;font-size:15px}.tipup .btn{min-height:44px;padding:8px 16px}

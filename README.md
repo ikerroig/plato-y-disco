@@ -23,7 +23,7 @@ En el ordenador: `python3 -m http.server 8000` y abre `http://localhost:8000` (l
 | `js/store.js` | IndexedDB con copia en memoria, exportar y restaurar |
 | `js/off.js` | Cliente de Open Food Facts y validación del dígito de control |
 | `js/scanner.js` | Cámara; BarcodeDetector nativo o ZXing (WebAssembly) |
-| `js/food.js` | Diario, búsqueda, comidas guardadas, recetas y aviso de copia |
+| `js/food.js` | Diario, búsqueda, medidas propias (lonchas…), comidas guardadas, recetas y aviso de copia |
 | `js/gym.js` | Rutinas, entreno en curso, descansos, récords y propuesta de peso |
 | `js/progress.js`, `js/charts.js` | Gráficas, peso, objetivos y copias |
 | `js/foods-data.js`, `js/exercises-data.js` | Listas de base, fáciles de ampliar |
