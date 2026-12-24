@@ -81,7 +81,7 @@ on({
     try {
       const j = JSON.parse(await f.text());
       if (!await ask('Restaurar copia', 'Se sustituirá todo lo que hay ahora en este dispositivo por lo de la copia.', 'Restaurar')) return;
-      await restore(j); P.refresh(); toast('Copia restaurada');
+      await restore(j); setKv('backup', day(new Date(j.exported || Date.now()))); P.refresh(); toast('Copia restaurada');
     } catch (e) { toast(e instanceof SyntaxError ? 'Ese archivo no es una copia válida' : e.message); }
   },
 });

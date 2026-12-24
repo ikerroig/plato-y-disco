@@ -88,6 +88,12 @@ section>.row:first-child{margin-bottom:8px}
 .nut .sub{padding-left:18px;color:var(--mute)}
 .empty{background:var(--soft);border-radius:16px;padding:22px 18px;display:grid;gap:12px;justify-items:start}
 
+/* Avisos, comidas guardadas y recetas */
+.note{background:light-dark(#ffe8e0,#46261d);border-radius:20px;padding:16px 18px;margin-top:14px;display:grid;gap:12px}.note .row{gap:18px}
+.tipup{display:flex;align-items:center;gap:12px;background:light-dark(#ffe8e0,#46261d);border-radius:14px;padding:10px 10px 10px 14px;margin-top:8px;font-size:15px}.tipup .btn{min-height:44px;padding:8px 16px}
+.quick{display:block;text-align:left}
+.ing{display:flex;align-items:center;gap:8px;padding:8px 0}.ing .t{display:block;font-weight:600;overflow-wrap:anywhere}.ing input{width:84px;text-align:center;flex:none}
+
 /* Formularios */
 label.f{display:grid;gap:5px;font-weight:600;font-size:15px;background:none}
 input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);font-size:16px;font-weight:500}

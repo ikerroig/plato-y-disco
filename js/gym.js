@@ -48,11 +48,28 @@ async function awake() { // evita que se apague la pantalla: con ella apagada el
 document.addEventListener('visibilitychange', awake);
 export const boot = awake;
 
+// Doble progresion: si la ultima vez en esta rutina salieron todas las series con las repeticiones
+// previstas, propone subir. Solo propone: no se rellena nada hasta tocar "Usar".
+const STEP = 2.5, stepOf = id => kv('steps', {})[id] ?? STEP;
+function suggest(x, routineId, before = Infinity) {
+  x.sets.forEach(s => delete s.tip);
+  const step = stepOf(x.exId), w = routineId && step > 0 && exOf(x.exId).type === 'kg' && workouts().find(w => w.start < before && w.routineId === routineId && w.exercises.some(y => y.exId === x.exId));
+  if (!w) return x;
+  const last = w.exercises.filter(y => y.exId === x.exId).flatMap(hard), plan = x.sets.filter(s => s.type !== 'W');
+  if (plan.length && plan.every((s, i) => s.goal?.reps > 0 && last[i]?.kg > 0 && last[i].reps >= s.goal.reps)) plan.forEach((s, i) => { if (s.type !== 'D') s.tip = last[i].kg + step; });
+  return x;
+}
+const openTips = x => x.sets.filter(s => s.tip && !s.done && s.kg == null);
+function tipHtml(x) {
+  const l = [...new Set(openTips(x).map(s => s.tip))];
+  return l.length ? `<div class="tipup"><span class="grow">La última vez lo completaste todo. <b>Prueba con ${l.length > 1 ? `+${fmt(stepOf(x.exId), 2)}` : fmt(l[0], 2)} kg</b></span><button class="btn" data-do="useTip">Usar</button></div>` : '';
+}
+
 async function start(r) {
   if (live()) { toast('Ya tienes un entreno en curso'); return G.go('gym'); }
   setKv('active', {
     id: uid(), routineId: r?.id ?? null, name: r?.name ?? 'Entreno', start: Date.now(),
-    exercises: (r?.exercises ?? []).map(x => ({ exId: x.exId, rest: x.rest, note: x.note || '', sets: x.sets.map(({ type, ...t }) => ({ type, goal: t, done: false })) })),
+    exercises: (r?.exercises ?? []).map(x => suggest({ exId: x.exId, rest: x.rest, note: x.note || '', sets: x.sets.map(({ type, ...t }) => ({ type, goal: t, done: false })) }, r.id)),
   });
   awake(); G.refresh();
 }
@@ -93,6 +110,7 @@ function docHtml(c) {
     return `<div class="ex" data-i="${i}"><div class="row"><h3 class="grow"><button class="link" style="text-align:left;padding:4px 0" data-do="exInfo" data-id="${esc(e.id)}">${esc(e.name)}</button></h3><button class="ico" data-do="exMenu" aria-label="Opciones de ${esc(e.name)}">${icon('dots')}</button></div>
       ${x.note || x.noteOpen ? `<input data-in="exNote" value="${esc(x.note)}" placeholder="Nota" aria-label="Nota de ${esc(e.name)}" maxlength="300">` : ''}
       ${c.mode === 'past' ? '' : `<p class="sm mute">${x.rest ? `Descanso ${clock(x.rest)}` : 'Sin descanso automático'}</p>`}
+      ${c.mode === 'live' ? tipHtml(x) : ''}
       <table class="sets"><thead><tr><th class="n">Serie</th>${c.mode === 'routine' ? '' : '<th>Anterior</th>'}${cols.map(k => `<th>${k[1]}</th>`).join('')}${c.mode === 'live' ? '<th class="ok">Hecha</th>' : ''}</tr></thead><tbody>
       ${x.sets.map((s, j) => `<tr data-j="${j}" class="${c.mode === 'live' && s.done ? 'done' : ''}"><td><button class="setn" data-do="setMenu" aria-label="Tipo de serie">${LETTER[s.type] || ++n}</button></td>
         ${c.mode === 'routine' ? '' : `<td class="pv num">${prev[j] ? esc(setText(prev[j], e.type)) : '–'}</td>`}
@@ -131,7 +149,7 @@ async function finish() {
   const next = r && { ...r, exercises: w.exercises.map(x => ({ exId: x.exId, rest: x.rest, note: x.note, sets: x.sets.map(s => ({ type: s.type, ...s.goal, ...Object.fromEntries(['kg', 'reps', 'sec', 'km', 'min'].filter(k => s[k] != null).map(k => [k, s[k]])) })) })) };
   const old = workouts();
   w.end = Date.now();
-  w.exercises = w.exercises.map(({ noteOpen, ...x }) => ({ ...x, sets: x.sets.filter(s => s.done).map(({ goal, ...s }) => s) })).filter(x => x.sets.length);
+  w.exercises = w.exercises.map(({ noteOpen, ...x }) => ({ ...x, sets: x.sets.filter(s => s.done).map(({ goal, tip, ...s }) => s) })).filter(x => x.sets.length);
   put('workouts', w);
   endLive();
   const prs = [...new Set(w.exercises.map(x => x.exId))].flatMap(id => { const a = best(id, old), b = best(id, [w]); return b.filter((m, i) => a[i].v > 0 && m.v > a[i].v + 1e-9).map((m) => [exOf(id).name, m, a.find(q => q.k === m.k).v]); });
@@ -241,6 +259,11 @@ function restSheet(c, x) {
   d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { x.rest = +b.dataset.r; d.close(); commit(c); });
 }
 
+function stepSheet(c, x) {
+  const d = sheet('Subida de peso', `<p class="mute">Cuánto te propongo subir en ${esc(exOf(x.exId).name)} cuando completas todas las series.</p><div class="chips">${[0, 1, 1.25, 2, 2.5, 5, 10].map(s => `<button class="chip" data-s="${s}" aria-pressed="${s === stepOf(x.exId)}">${s ? fmt(s, 2) + ' kg' : 'No proponer'}</button>`).join('')}</div>`);
+  d.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { setKv('steps', { ...kv('steps', {}), [x.exId]: +b.dataset.s }); if (c.mode === 'live') suggest(x, c.doc.routineId, c.doc.start); d.close(); commit(c); });
+}
+
 on({
   toGym: () => G.go('gym'),
   startEmpty: () => start(),
@@ -252,14 +275,15 @@ on({
   setVal: (v, { k }, i) => { const { c, s } = at(i); s[k] = num(v); if (c.mode === 'live') saveSoon(); },
   exNote: (v, _, i) => { const { c, x } = at(i); x.note = v; if (c.mode === 'live') saveSoon(); },
   setDone: (_, b) => toggleDone(b),
+  useTip: (_, b) => { const { c, x } = at(b); openTips(x).forEach(s => { s.kg = s.tip; }); commit(c); },
   addSet: (_, b) => { const { c, x } = at(b), l = x.sets.at(-1), s = { type: l && l.type !== 'W' ? l.type : 'N' }; if (c.mode === 'live') { s.done = false; s.goal = l ? { ...l.goal, ...Object.fromEntries(['kg', 'reps', 'sec', 'km', 'min'].filter(k => l[k] != null).map(k => [k, l[k]])) } : {}; } else if (l) Object.assign(s, { ...l, type: s.type }); x.sets.push(s); commit(c); },
   setMenu: (_, b) => { const { c, x, s, j } = at(b); menu('Serie ' + (j + 1), [...Object.entries(TYPES).map(([t, n]) => [n + (s.type === t ? ' (actual)' : ''), () => { s.type = t; commit(c); }]), ['Eliminar serie', () => { x.sets.splice(j, 1); commit(c); toast('Serie eliminada', 'Deshacer', () => { x.sets.splice(j, 0, s); commit(c); }); }]]); },
   exMenu: (_, b) => {
     const { c, i, x } = at(b), l = c.doc.exercises, mv = n => () => { l.splice(i, 1); l.splice(i + n, 0, x); commit(c); };
     menu(exOf(x.exId).name, [
-      ...(c.mode === 'past' ? [] : [['Cambiar descanso', () => restSheet(c, x)]]), ['Añadir nota', () => { x.noteOpen = true; commit(c); }],
+      ...(c.mode === 'past' ? [] : [['Cambiar descanso', () => restSheet(c, x)], ...(exOf(x.exId).type === 'kg' ? [['Cambiar subida de peso', () => stepSheet(c, x)]] : [])]), ['Añadir nota', () => { x.noteOpen = true; commit(c); }],
       ...(i ? [['Subir', mv(-1)]] : []), ...(i < l.length - 1 ? [['Bajar', mv(1)]] : []),
-      ['Cambiar por otro ejercicio', () => picker(([id]) => { if (exOf(id).type !== exOf(x.exId).type) x.sets = x.sets.map(s => ({ type: s.type, done: false })); else if (c.mode === 'live') x.sets.forEach(s => { if (!s.done) s.goal = {}; }); x.exId = id; commit(c); }, false)],
+      ['Cambiar por otro ejercicio', () => picker(([id]) => { if (exOf(id).type !== exOf(x.exId).type) x.sets = x.sets.map(s => ({ type: s.type, done: false })); else if (c.mode === 'live') x.sets.forEach(s => { if (!s.done) s.goal = {}; }); x.exId = id; x.sets.forEach(s => delete s.tip); commit(c); }, false)],
       ['Quitar ejercicio', () => { l.splice(i, 1); commit(c); toast('Ejercicio quitado', 'Deshacer', () => { l.splice(i, 0, x); commit(c); }); }],
     ]);
   },
